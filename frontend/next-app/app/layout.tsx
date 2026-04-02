@@ -1,42 +1,77 @@
-import { Geist_Mono, Inter } from "next/font/google"
-
+import type { Metadata, Viewport } from "next"
+import { Inter, Geist_Mono } from "next/font/google"
 import "./globals.css"
 import { ThemeProvider } from "@/components/theme-provider"
-import { cn } from "@/lib/utils";
+import { Toaster } from "sonner"
+import { cn } from "@/lib/utils"
 
-const inter = Inter({subsets:['latin'],variable:'--font-sans'})
+const inter = Inter({
+  subsets: ["latin"],
+  variable: "--font-sans",
+  display: "swap",
+})
 
 const fontMono = Geist_Mono({
   subsets: ["latin"],
   variable: "--font-mono",
+  display: "swap",
 })
 
-import { Sidebar } from "@/components/sidebar"
-import { Toaster } from "sonner"
+export const metadata: Metadata = {
+  title: {
+    default: "Blue Gray Cat — AI Wellness Assistant",
+    template: "%s | Blue Gray Cat",
+  },
+  description:
+    "AI-powered wellness tracking, professional email, and intelligent chat. Your personal AI companion.",
+  keywords: ["AI assistant", "wellness", "BMI tracker", "email assistant", "health AI"],
+  authors: [{ name: "Blue Gray Cat" }],
+  robots: "index, follow",
+  openGraph: {
+    title: "Blue Gray Cat",
+    description: "AI-powered wellness & productivity platform",
+    type: "website",
+  },
+}
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#fafafa" },
+    { media: "(prefers-color-scheme: dark)",  color: "#1a1a1a" },
+  ],
+  width: "device-width",
+  initialScale: 1,
+}
 
 export default function RootLayout({
   children,
-}: Readonly<{
-  children: React.ReactNode
-}>) {
+}: Readonly<{ children: React.ReactNode }>) {
   return (
     <html
       lang="en"
       suppressHydrationWarning
-      className={cn("antialiased", fontMono.variable, inter.variable)}
+      className={cn(inter.variable, fontMono.variable)}
     >
-      <body className="bg-background text-foreground">
+      <body className="font-sans antialiased bg-background text-foreground min-h-screen">
         <ThemeProvider>
-          <Toaster position="top-right" expand={false} richColors closeButton />
-          <div className="flex h-screen overflow-hidden relative">
-            {/* Background Aura Mesh */}
-            <div className="aura-mesh opacity-50 dark:opacity-30 pointer-events-none" aria-hidden="true" />
-            
-            <Sidebar />
-            <main className="flex-1 overflow-y-auto lg:pl-64 transition-all duration-300 relative z-10">
-              {children}
-            </main>
-          </div>
+          {/* Subtle background mesh — very low opacity in both modes */}
+          <div className="aura-mesh" aria-hidden="true" />
+
+          <Toaster
+            position="top-right"
+            richColors
+            closeButton
+            toastOptions={{
+              classNames: {
+                toast: "rounded-xl border border-border bg-card text-foreground shadow-lg",
+                title: "text-sm font-semibold",
+                description: "text-xs text-muted-foreground",
+                closeButton: "rounded-lg",
+              },
+            }}
+          />
+
+          {children}
         </ThemeProvider>
       </body>
     </html>

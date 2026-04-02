@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server"
+import { getSession } from "@/lib/auth"
 
 type ChatPayload = {
   content?: string
@@ -6,6 +7,11 @@ type ChatPayload = {
 }
 
 export async function POST(request: Request) {
+  const session = await getSession()
+  if (!session) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+  }
+
   const body = (await request.json().catch(() => ({}))) as ChatPayload
   const content = body.content?.trim()
   const thread_id = body.thread_id

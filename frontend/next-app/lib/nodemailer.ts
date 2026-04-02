@@ -71,10 +71,9 @@ export function renderHtmlEmail(subject: string, htmlContent: string) {
  */
 export async function sendEmail({ to, subject, text, html }: SendEmailOptions) {
   try {
-    await transporter.verify()
 
     const info = await transporter.sendMail({
-      from: process.env.SMTP_FROM || `"Aurelius AI" <${process.env.SMTP_USER}>`,
+      from: process.env.SMTP_FROM || `"Blue Gray Cat AI" <${process.env.SMTP_USER}>`,
       to,
       subject,
       text,

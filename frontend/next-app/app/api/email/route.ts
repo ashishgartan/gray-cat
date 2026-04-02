@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server"
+import { getSession } from "@/lib/auth"
 import { sendEmail, renderHtmlEmail } from "@/lib/nodemailer"
 import { marked } from "marked"
 
@@ -12,6 +13,11 @@ type EmailPayload = {
 }
 
 export async function POST(request: Request) {
+  const session = await getSession()
+  if (!session) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+  }
+
   const body = (await request.json().catch(() => ({}))) as EmailPayload
   const { prompt, recipient, subject, body: emailBody, feedback, approved } = body
 

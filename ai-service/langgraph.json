@@ -1,0 +1,11 @@
+{
+  "dependencies": ["."],
+  "graphs": {
+    "chat": "./graphs/chat_graph.py:chat_workflow_studio",
+    "bmi": "./graphs/bmi_graph.py:bmi_workflow",
+    "email": "./graphs/email_graph.py:email_workflow",
+    "math": "./graphs/math_graph.py:math_workflow",
+    "weather": "./graphs/weather_graph.py:weather_workflow"
+  },
+  "env": ".env"
+}

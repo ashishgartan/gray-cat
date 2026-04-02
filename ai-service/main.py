@@ -1,155 +1,163 @@
-from fastapi import FastAPI, HTTPException
-from typing import Optional, List, Annotated
-from pydantic import BaseModel
-
-from groq_client import generate_from_groq, groq_model
-from bmi_graph import bmi_workflow
-from email_graph import email_workflow
-from chat_graph import chat_workflow
-from langchain_core.messages import HumanMessage
-
-from fastapi.responses import StreamingResponse
 import json
 import asyncio
+from typing import AsyncGenerator
+from contextlib import asynccontextmanager
+from fastapi import FastAPI, HTTPException, Request, Body
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import StreamingResponse
+from pydantic import BaseModel, Field
 
-app = FastAPI()
+# Internal Imports (Modular Refactor)
+from config.settings import PROJECT_NAME, VERSION, DESCRIPTION
+from state.agent_state import ChatState, BmiState, EmailState
+from services.llm_service import generate_from_groq, GROQ_MODEL
+from services.memory_service import sync_memory_service
+from graphs.bmi_graph import bmi_workflow
+from graphs.email_graph import email_workflow
+from graphs.chat_graph import chat_workflow
+from langchain_core.messages import HumanMessage, AIMessage
 
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    # System Start
+    yield
+    # Shutdown logic
+    sync_memory_service()
 
+app = FastAPI(
+    title=PROJECT_NAME, 
+    version=VERSION, 
+    description=DESCRIPTION,
+    lifespan=lifespan
+)
 
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
-
-# ─── BMI ──────────────────────────────────────────────────────────────────────
+# --- Shared Pydantic Models ---
+class ChatPayload(BaseModel):
+    content: str
+    thread_id: str = "default_session"
 
 class BmiPayload(BaseModel):
     weight_kg: float
     height_cm: float
 
+class EmailPayload(BaseModel):
+    prompt: str
+    recipient: str = "user@example.com"
+    subject: str = ""
+    body: str = ""
+    approved: bool = False
+    feedback: str = ""
+
+# --- API Endpoints ---
+
+@app.get("/health")
+async def health_check():
+    return {"status": "online", "model": GROQ_MODEL, "project": PROJECT_NAME}
 
 @app.post("/bmi")
 async def bmi_endpoint(payload: BmiPayload):
-    """Run the LangGraph BMI workflow and return the result."""
-    initial_state = {
+    """Standalone BMI calculation workflow."""
+    inputs: BmiState = {
         "weight_kg": payload.weight_kg,
         "height_cm": payload.height_cm,
-        "bmi": None,
-        "category": None,
-        "insight": None,
-        "error": None,
-        "trace": []
+        "bmi": None, "category": None, "insight": None, "error": None, "trace": []
     }
-
     try:
-        result = await bmi_workflow.ainvoke(initial_state)
-    except Exception as exc:
-        raise HTTPException(status_code=500, detail=f"BMI workflow failed: {exc}")
-
-    if result.get("error"):
-        raise HTTPException(status_code=400, detail=result["error"])
-
-    return {
-        "bmi": result["bmi"],
-        "category": result["category"],
-        "insight": result["insight"],
-        "weight_kg": result["weight_kg"],
-        "height_cm": result["height_cm"],
-        "trace": result.get("trace", [])
-    }
-# ─── Master Agent ─────────────────────────────────────────────────────────────
-
-class AgentPayload(BaseModel):
-    content: str
-    thread_id: Optional[str] = None
-
-
-# ─── (Removed /agent endpoint as it is consolidated into /chat) ────────────────
-
-
-# ─── Chat Assistant ───────────────────────────────────────────────────────────
-
-@app.post("/chat")
-async def chat_endpoint(payload: AgentPayload):
-    """Run the general Chat workflow with real-time token streaming."""
-    
-    # Setup thread ID for persistence
-    thread_id = payload.thread_id or "session_0"
-    config = {"configurable": {"thread_id": thread_id}}
-    
-    # We use HumanMessage for the initial input
-    initial_state = {
-        "messages": [HumanMessage(content=payload.content)],
-        "trace": []
-    }
-
-    async def event_generator():
-        try:
-            tokens_sent = False
-            async for event in chat_workflow.astream_events(
-                initial_state, 
-                config, 
-                version="v2"
-            ):
-                kind = event["event"]
-                
-                # Capture incremental tokens
-                if kind == "on_chat_model_stream":
-                    content = event["data"]["chunk"].content
-                    if content:
-                        tokens_sent = True
-                        yield f"data: {json.dumps({'token': content})}\n\n"
-                
-                # Final state processing
-                elif kind == "on_chain_end" and event["name"] == "LangGraph":
-                    final_output = event["data"]["output"]
-                    last_msg = final_output["messages"][-1].content
-                    
-                    metadata = {
-                        "done": True,
-                        "token": "" if tokens_sent else last_msg, # Fallback if streaming didn't work
-                        "bmi_result": final_output.get("bmi_result"), # NEW: Include BMI data in metadata
-                        "trace": final_output.get("trace", []),
-                        "thread_id": thread_id
-                    }
-                    yield f"data: {json.dumps(metadata)}\n\n"
-
-        except Exception as e:
-            yield f"data: {json.dumps({'error': str(e)})}\n\n"
-
-    return StreamingResponse(event_generator(), media_type="text/event-stream")
-
-
-# ─── Email Assistant ──────────────────────────────────────────────────────────
-
-class EmailPayload(BaseModel):
-    prompt: Optional[str] = None
-    recipient: Optional[str] = None
-    subject: Optional[str] = None
-    body: Optional[str] = None
-    feedback: Optional[str] = None
-    approved: bool = False
-
+        final_state = await bmi_workflow.ainvoke(inputs)
+        return final_state
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
 
 @app.post("/email")
 async def email_endpoint(payload: EmailPayload):
-    """Run the iterative Email workflow (Async)."""
-    initial_state = {
-        "prompt": payload.prompt or "",
+    """Standalone Email drafting & sending workflow."""
+    inputs: EmailState = {
+        "prompt": payload.prompt,
         "recipient": payload.recipient,
         "subject": payload.subject,
         "body": payload.body,
-        "feedback": payload.feedback,
         "status": "approved" if payload.approved else "drafting",
+        "feedback": payload.feedback,
+        "trace": []
+    }
+    try:
+        final_state = await email_workflow.ainvoke(inputs)
+        return final_state
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+@app.post("/chat")
+async def chat_endpoint(payload: ChatPayload):
+    """
+    Agentic Orchestrator (Orchestrated Streaming).
+    Returns an event-stream of tokens and final graph state.
+    """
+    config = {
+        "configurable": {"thread_id": payload.thread_id},
+        "recursion_limit": 50
+    }
+    initial_input: ChatState = {
+        "messages": [HumanMessage(content=payload.content)],
+        "next": None,
+        "tool_params": None,
+        "bmi_result": None,
+        "weather_result": None,
+        "email_result": None,
+        "math_result": None,
         "trace": []
     }
 
-    try:
-        # Invoke the email graph
-        result = await email_workflow.ainvoke(initial_state)
-    except Exception as exc:
-        raise HTTPException(status_code=500, detail=f"Email workflow failed: {exc}")
+    async def event_generator() -> AsyncGenerator[str, None]:
+        try:
+            async for event in chat_workflow.astream_events(initial_input, config, version="v2"):
+                kind = event["event"]
+                
+                # --- Chat Model Streaming (Tokens) ---
+                if kind == "on_chat_model_stream":
+                    token = event["data"]["chunk"].content
+                    if token:
+                        yield f"data: {json.dumps({'token': token})}\n\n"
+                
+                # --- Graph Lifecycle End ---
+                elif kind == "on_chain_end" and event["name"] == "LangGraph":
+                    # Use the output from the final event (Fastest & most stable)
+                    final_state = event.get("data", {}).get("output", {})
+                    if not final_state: continue
+                    
+                    messages = final_state.get("messages", [])
+                    
+                    # Get the last assistant message content for tools that don't stream
+                    final_content = ""
+                    for m in reversed(messages):
+                        if not isinstance(m, HumanMessage):
+                            final_content = m.content
+                            break
 
-    return {
-        "subject": result.get("subject"),
-        "body": result.get("body"),
-        "status": result.get("status"),
-        "trace": result.get("trace", [])
-    }
+                    # Flatten for frontend compatibility
+                    final_payload = {
+                        "done": True,
+                        "content": final_content,
+                        "weather_result": final_state.get("weather_result"),
+                        "bmi_result": final_state.get("bmi_result"),
+                        "email_result": final_state.get("email_result"),
+                        "math_result": final_state.get("math_result"),
+                        "trace": final_state.get("trace", [])
+                    }
+                    yield f"data: {json.dumps(final_payload)}\n\n"
+        except Exception as e:
+            error_payload = {"done": True, "error": str(e), "trace": ["stream_error"]}
+            yield f"data: {json.dumps(error_payload)}\n\n"
+
+    return StreamingResponse(event_generator(), media_type="text/event-stream")
+
+if __name__ == "__main__":
+    import uvicorn
+    uvicorn.run(app, host="0.0.0.0", port=8002)
