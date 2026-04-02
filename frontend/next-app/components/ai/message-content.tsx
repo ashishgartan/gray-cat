@@ -25,6 +25,25 @@ function StreamCursor({ className }: { className?: string }) {
   return <span className={cn("inline-block w-[2px] h-[1em] align-middle ml-0.5 animate-pulse", className)} />
 }
 
+// ✅ Reusable inline parser — handles **bold** and `code` inside any line type
+function parseInline(text: string, theme: MessageContentTheme) {
+  return text.split(/(\*\*[^*]+\*\*|`[^`]+`)/g).map((part, j) => {
+    if (part.startsWith("**") && part.endsWith("**"))
+      return (
+        <strong key={j} className={cn("font-semibold", theme.bold)}>
+          {part.slice(2, -2)}
+        </strong>
+      )
+    if (part.startsWith("`") && part.endsWith("`"))
+      return (
+        <code key={j} className={cn("font-mono text-xs bg-muted px-1.5 py-0.5 rounded text-foreground/80", theme.code)}>
+          {part.slice(1, -1)}
+        </code>
+      )
+    return part
+  })
+}
+
 function renderLine(line: string, index: number, theme: MessageContentTheme) {
   if (line.startsWith("```") || line.endsWith("```"))
     return (
@@ -32,44 +51,35 @@ function renderLine(line: string, index: number, theme: MessageContentTheme) {
         {line.replace(/```/g, "")}
       </div>
     )
+
   if (line.startsWith("- ") || line.startsWith("• "))
     return (
       <div key={index} className="flex gap-2">
         <span className={cn("mt-0.5 shrink-0", theme.bullet)}>•</span>
-        <span>{line.slice(2)}</span>
+        {/* ✅ Fixed: was <span>{line.slice(2)}</span> — bold/code were not parsed */}
+        <span>{parseInline(line.slice(2), theme)}</span>
       </div>
     )
+
   if (/^\d+\.\s/.test(line)) {
     const match = line.match(/^(\d+)\.\s(.*)/)
     if (match)
       return (
         <div key={index} className="flex gap-2">
           <span className={cn("shrink-0 tabular-nums", theme.number)}>{match[1]}.</span>
-          <span>{match[2]}</span>
+          {/* ✅ Fixed: was <span>{match[2]}</span> — bold/code were not parsed */}
+          <span>{parseInline(match[2], theme)}</span>
         </div>
       )
   }
+
   if (line.startsWith("## ")) return <p key={index} className={cn("text-base font-semibold", theme.heading)}>{line.slice(3)}</p>
-  if (line.startsWith("# ")) return <p key={index} className={cn("text-lg font-semibold", theme.heading)}>{line.slice(2)}</p>
-  if (line.trim() === "") return <div key={index} className="h-1" />
+  if (line.startsWith("# "))  return <p key={index} className={cn("text-lg font-semibold",  theme.heading)}>{line.slice(2)}</p>
+  if (line.trim() === "")     return <div key={index} className="h-1" />
 
   return (
     <p key={index} className="leading-relaxed">
-      {line.split(/(\*\*[^*]+\*\*|`[^`]+`)/g).map((part, j) => {
-        if (part.startsWith("**") && part.endsWith("**"))
-          return (
-            <strong key={j} className={cn("font-semibold", theme.bold)}>
-              {part.slice(2, -2)}
-            </strong>
-          )
-        if (part.startsWith("`") && part.endsWith("`"))
-          return (
-            <code key={j} className={cn("font-mono text-xs bg-muted px-1.5 py-0.5 rounded text-foreground/80", theme.code)}>
-              {part.slice(1, -1)}
-            </code>
-          )
-        return part
-      })}
+      {parseInline(line, theme)}
     </p>
   )
 }

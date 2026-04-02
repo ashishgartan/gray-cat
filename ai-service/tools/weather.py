@@ -13,7 +13,8 @@ async def fetch_weather_logic(state: WeatherState) -> dict:
     attempts = 3
     for i in range(attempts):
         try:
-            async with httpx.AsyncClient(timeout=10.0) as client:
+            timeout = httpx.Timeout(5.0, connect=3.0)
+            async with httpx.AsyncClient(timeout=timeout) as client:
                 response = await client.get(f"https://wttr.in/{location}?format=j1")
                 response.raise_for_status()
                 data = response.json()

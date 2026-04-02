@@ -26,7 +26,7 @@ fi
 
 # ── 4. Start the server ───────────────────────────────────────────────────────
 HOST="${HOST:-0.0.0.0}"
-PORT="${PORT:-8000}"
+PORT="${PORT:-8002}"
 
 echo "🚀  Starting AI service on http://$HOST:$PORT"
 exec uvicorn main:app --host "$HOST" --port "$PORT" --reload

@@ -3,13 +3,19 @@ from state.agent_state import BmiState
 
 @traceable(name="tool:validate_bmi_input")
 async def validate_bmi_input(state: BmiState) -> dict:
-    """Validate weight and height inputs."""
-    w, h = state.get("weight_kg"), state.get("height_cm")
-    if not w or w <= 0:
-        return {"error": "Invalid weight. Must be greater than 0."}
-    if not h or h <= 0:
-        return {"error": "Invalid height. Must be greater than 0."}
-    return {"error": None}
+    """Validate weight and height inputs with float coercion."""
+    try:
+        w_val = float(state.get("weight_kg", 0))
+        h_val = float(state.get("height_cm", 0))
+    except (ValueError, TypeError):
+        return {"error": "Invalid numeric input for weight or height."}
+
+    if w_val <= 0:
+        return {"error": "Invalid weight. Must be positive."}
+    if h_val <= 0:
+        return {"error": "Invalid height. Must be positive."}
+    
+    return {"error": None, "weight_kg": w_val, "height_cm": h_val}
 
 @traceable(name="tool:calculate_bmi")
 async def calculate_bmi(state: BmiState) -> dict:

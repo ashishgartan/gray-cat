@@ -21,7 +21,7 @@ export async function POST(request: Request) {
   const body = (await request.json().catch(() => ({}))) as EmailPayload
   const { prompt, recipient, subject, body: emailBody, feedback, approved } = body
 
-  const aiServiceUrl = process.env.AI_SERVICE_URL ?? "http://localhost:8000"
+  const aiServiceUrl = process.env.AI_SERVICE_URL ?? "http://localhost:8002"
 
   let aiResponse: Response
   try {

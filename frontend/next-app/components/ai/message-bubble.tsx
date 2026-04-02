@@ -1,7 +1,7 @@
 "use client"
 
 import { useMemo, useState } from "react"
-import { Bot, User, Activity, Copy, Check, Cloud, Mail, Hash, Sparkles } from "lucide-react"
+import { Bot, User, Activity, Copy, Check, Cloud, Mail, Hash, Globe, MousePointer2, ExternalLink, type LucideIcon } from "lucide-react"
 import { useTheme } from "next-themes"
 import { cn } from "@/lib/utils"
 import { Message } from "./types"
@@ -10,12 +10,22 @@ import { EmailCard } from "./email-card"
 import { BmiGauge } from "./bmi-gauge"
 import { MessageContentTheme, RenderContent } from "./message-content"
 
-const TOOL_ICONS: Record<string, any> = {
-  "planner": { label: "Thinking…", icon: Sparkles, color: "text-muted-foreground/60", bg: "bg-muted/40 border-border" },
-  "weather": { label: "Weather",   icon: Cloud,    color: "text-sky-500",           bg: "bg-sky-500/10 border-sky-500/20" },
-  "bmi":     { label: "Health",    icon: Activity, color: "text-emerald-500",      bg: "bg-emerald-500/10 border-emerald-500/20" },
-  "email":   { label: "Email",     icon: Mail,     color: "text-indigo-500",       bg: "bg-indigo-500/10 border-indigo-500/20" },
-  "math":    { label: "Math",      icon: Hash,     iconClass: "size-3", color: "text-amber-500", bg: "bg-amber-500/10 border-amber-500/20", identifiers: ["math", "calc", "simple_calc"] },
+type ToolChipConfig = {
+  label: string
+  icon: LucideIcon
+  color: string
+  bg: string
+  iconClass?: string
+  identifiers?: string[]
+}
+
+const TOOL_ICONS: Record<string, ToolChipConfig> = {
+  "planner":    { label: "Thinking…", icon: MousePointer2, color: "text-muted-foreground/60", bg: "bg-muted/40 border-border" },
+  "web_search": { label: "Search",     icon: Globe,         color: "text-emerald-500",       bg: "bg-emerald-500/10 border-emerald-500/20", identifiers: ["web_search", "duckduckgo"] },
+  "weather":    { label: "Weather",    icon: Cloud,         color: "text-sky-500",           bg: "bg-sky-500/10 border-sky-500/20" },
+  "bmi":        { label: "Health",     icon: Activity,      color: "text-emerald-500",       bg: "bg-emerald-500/10 border-emerald-500/20" },
+  "email":      { label: "Email",      icon: Mail,          iconClass: "size-3", color: "text-indigo-500", bg: "bg-indigo-500/10 border-indigo-500/20" },
+  "math":       { label: "Math",       icon: Hash,          iconClass: "size-3", color: "text-amber-500", bg: "bg-amber-500/10 border-amber-500/20", identifiers: ["math", "calc", "simple_calc"] },
 }
 
 function ToolChips({ trace }: { trace?: string[] }) {
@@ -84,6 +94,11 @@ export function MessageBubble({ message, isStreaming = false }: { message: Messa
   const contentTheme = useMemo(
     () => (resolvedTheme === "dark" ? darkTheme : lightTheme),
     [resolvedTheme]
+  )
+  const showNewsCard = Boolean(
+    message.web_search_result?.results?.some(
+      (item) => item.source || item.published_at
+    )
   )
 
   const copyText = () => {
@@ -163,8 +178,48 @@ export function MessageBubble({ message, isStreaming = false }: { message: Messa
         </div>
 
         {/* Tool results (Assistant only) */}
-        {!isUser && (message.bmi_result || message.weather_result || message.email_result || message.math_result) && (
+        {!isUser && (message.bmi_result || message.weather_result || message.email_result || message.math_result || showNewsCard) && (
           <div className="mt-3 flex flex-col gap-3 w-full">
+            {showNewsCard && message.web_search_result && message.web_search_result.results.length > 0 && (
+              <div className="w-full rounded-xl border border-border bg-card p-4 shadow-sm animate-in fade-in duration-300">
+                <div className="flex items-center gap-2 mb-3">
+                  <div className="size-8 rounded-lg bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-500">
+                    <Globe className="size-4" />
+                  </div>
+                  <div>
+                    <p className="text-[10px] font-medium text-muted-foreground uppercase tracking-wider">Web Search</p>
+                    <p className="text-sm font-semibold text-foreground">{message.web_search_result.query}</p>
+                  </div>
+                </div>
+                <div className="space-y-2">
+                  {message.web_search_result.results.map((item, idx) => (
+                    <a
+                      key={`${item.url}-${idx}`}
+                      href={item.url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="flex items-start justify-between gap-3 rounded-lg border border-border/70 bg-background/70 px-3 py-2 transition-colors hover:bg-muted/40"
+                    >
+                      <div className="min-w-0">
+                        <p className="text-sm font-medium text-foreground line-clamp-2">{item.title}</p>
+                        {(item.source || item.published_at) && (
+                          <p className="text-[11px] text-muted-foreground mt-1">
+                            {[item.source, item.published_at ? new Date(item.published_at).toLocaleString() : ""]
+                              .filter(Boolean)
+                              .join(" | ")}
+                          </p>
+                        )}
+                        {item.snippet && (
+                          <p className="text-xs text-muted-foreground mt-1 line-clamp-3">{item.snippet}</p>
+                        )}
+                        <p className="text-xs text-muted-foreground truncate">{item.url}</p>
+                      </div>
+                      <ExternalLink className="size-3.5 shrink-0 text-muted-foreground mt-0.5" />
+                    </a>
+                  ))}
+                </div>
+              </div>
+            )}
             {message.bmi_result && (
               <div className="w-full sm:max-w-[450px] rounded-xl border border-border bg-card p-4 flex flex-col sm:flex-row items-start sm:items-center gap-4 shadow-sm animate-in fade-in duration-300">
                 <div className="flex items-center gap-3 w-full sm:w-auto">

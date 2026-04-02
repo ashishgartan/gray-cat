@@ -20,6 +20,8 @@ import {
   CloudSun,
   Lightbulb,
   Square,
+  Cpu,
+  ChevronDown,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
@@ -31,6 +33,25 @@ import { Message } from "@/components/ai/types"
 
 const MAX_CHARS = 2000
 const SCROLL_DEBOUNCE_MS = 60
+
+const AVAILABLE_MODELS = [
+  { id: "llama-3.3-70b-versatile", name: "Llama 3.3 70B", provider: "Meta", specs: "1K / 500K / 300K" },
+  { id: "llama-3.1-8b-instant", name: "Llama 3.1 8B", provider: "Meta", specs: "1K / 500K / 250K" },
+  { id: "allam-2-7b", name: "Allam 2 7B", provider: "IBM", specs: "300 / 60K / 60K" },
+  { id: "canopylabs/orpheus-arabic-saudi", name: "Orpheus Arabic", provider: "Canopy", specs: "250 / 100K / 50K" },
+  { id: "canopylabs/orpheus-v1-english", name: "Orpheus English", provider: "Canopy", specs: "250 / 100K / 50K" },
+  { id: "groq/compound", name: "Compound", provider: "Groq", specs: "200 / 20K / 200K" },
+  { id: "groq/compound-mini", name: "Compound Mini", provider: "Groq", specs: "200 / 20K / 200K" },
+  { id: "meta-llama/llama-4-scout-17b-16e-instruct", name: "Llama 4 Scout", provider: "Meta", specs: "1K / 500K / 300K" },
+  { id: "meta-llama/llama-prompt-guard-2-22m", name: "Prompt Guard 22M", provider: "Meta", specs: "100 / 50K / 30K" },
+  { id: "meta-llama/llama-prompt-guard-2-86m", name: "Prompt Guard 86M", provider: "Meta", specs: "100 / 50K / 30K" },
+  { id: "moonshotai/kimi-k2-instruct", name: "Kimi K2 Instruct", provider: "Moonshot", specs: "1K / 500K / 250K" },
+  { id: "moonshotai/kimi-k2-instruct-0905", name: "Kimi K2 (0905)", provider: "Moonshot", specs: "1K / 500K / 250K" },
+  { id: "openai/gpt-oss-120b", name: "GPT OSS 120B", provider: "OpenAI", specs: "1K / 500K / 250K" },
+  { id: "openai/gpt-oss-20b", name: "GPT OSS 20B", provider: "OpenAI", specs: "1K / 500K / 250K" },
+  { id: "openai/gpt-oss-safeguard-20b", name: "GPT OSS Safe", provider: "OpenAI", specs: "1K / 500K / 150K" },
+  { id: "qwen/qwen3-32b", name: "Qwen 3 32B", provider: "Alibaba", specs: "1K / 500K / 300K" },
+]
 
 // ─── Prompt Suggestions ───────────────────────────────────────────────────────
 
@@ -142,6 +163,8 @@ export default function AiPage() {
   const [isStreaming, setIsStreaming] = useState(false)
   const [threadId, setThreadId]   = useState<string | null>(null)
   const [mounted, setMounted]     = useState(false)
+  const [selectedModel, setSelectedModel] = useState(AVAILABLE_MODELS[0].id)
+  const [isModelMenuOpen, setIsModelMenuOpen] = useState(false)
 
   const { resolvedTheme, setTheme } = useTheme()
   const currentTheme = resolvedTheme ?? "light"
@@ -213,7 +236,7 @@ export default function AiPage() {
       const response = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ content, thread_id: threadId }),
+        body: JSON.stringify({ content, thread_id: threadId, model: selectedModel }),
       })
 
       if (!response.ok) {
@@ -284,6 +307,7 @@ export default function AiPage() {
                         weather_result: data.weather_result,
                         email_result:   data.email_result,
                         math_result:    data.math_result,
+                        web_search_result: data.web_search_result,
                       }
                     : m
                 )
@@ -348,8 +372,53 @@ export default function AiPage() {
           </div>
           <div className="flex items-center gap-2">
             <span className="text-sm font-semibold text-foreground">Blue Gray Cat</span>
+            <div className="relative ml-2">
+              <button
+                onClick={() => setIsModelMenuOpen(!isModelMenuOpen)}
+                className="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-muted/50 hover:bg-muted border border-border/50 text-[11px] font-medium transition-colors"
+                title="Select AI Model"
+              >
+                <Cpu className="size-3 text-muted-foreground" />
+                <span className="text-muted-foreground truncate max-w-[100px] sm:max-w-[140px]">
+                  {AVAILABLE_MODELS.find(m => m.id === selectedModel)?.name}
+                </span>
+                <ChevronDown className={cn("size-3 text-muted-foreground/60 transition-transform", isModelMenuOpen && "rotate-180")} />
+              </button>
+
+              {isModelMenuOpen && (
+                <>
+                  <div 
+                    className="fixed inset-0 z-30" 
+                    onClick={() => setIsModelMenuOpen(false)} 
+                  />
+                  <div className="absolute top-full left-0 mt-2 w-64 bg-card border border-border shadow-xl rounded-xl z-40 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+                    <div className="py-1 max-h-[350px] overflow-y-auto">
+                      {AVAILABLE_MODELS.map((m) => (
+                        <button
+                          key={m.id}
+                          onClick={() => {
+                            setSelectedModel(m.id)
+                            setIsModelMenuOpen(false)
+                          }}
+                          className={cn(
+                            "w-full flex flex-col items-start px-4 py-2 text-left hover:bg-muted/70 transition-colors",
+                            selectedModel === m.id && "bg-muted shadow-inner"
+                          )}
+                        >
+                          <div className="flex items-center gap-2 w-full">
+                            <span className="text-[12px] font-semibold text-foreground">{m.name}</span>
+                            {selectedModel === m.id && <div className="ml-auto size-1.5 rounded-full bg-emerald-500" />}
+                          </div>
+                          <span className="text-[10px] text-muted-foreground/60">{m.provider} · {m.specs}</span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </>
+              )}
+            </div>
             {userCount > 0 && (
-              <span className="text-xs text-muted-foreground hidden sm:inline">
+              <span className="text-xs text-muted-foreground hidden sm:inline ml-1">
                 · {userCount} message{userCount !== 1 ? "s" : ""}
               </span>
             )}

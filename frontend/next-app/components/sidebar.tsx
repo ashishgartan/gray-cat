@@ -3,15 +3,13 @@
 import { useState, useEffect } from "react"
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
-import { Bot, Mail, Activity, Settings, User, Cat, LogOut } from "lucide-react"
+import { Bot, Mail, User, Cat, LogOut } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { toast } from "sonner"
 
 const NAV_ITEMS = [
   { label: "AI Assistant",    href: "/ai",    icon: Bot,      desc: "Chat & reason" },
-  { label: "BMI Calculator",  href: "/bmi",   icon: Activity, desc: "Health metrics" },
   { label: "Email Assistant", href: "/email", icon: Mail,     desc: "Write & send" },
-  { label: "Settings",        href: "/settings", icon: Settings, desc: "Account" },
 ]
 
 interface SidebarProps {

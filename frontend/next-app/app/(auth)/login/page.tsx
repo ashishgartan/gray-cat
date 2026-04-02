@@ -28,7 +28,7 @@ export default function LoginPage() {
       const data = await res.json()
       if (!res.ok) throw new Error(data.error || "Failed to send magic link.")
       toast.success("Magic link sent! Check your inbox.")
-      router.push("/verify")
+      router.push(`/verify?email=${encodeURIComponent(email)}`)
     } catch (err: unknown) {
       toast.error(err instanceof Error ? err.message : "Something went wrong.")
     } finally {

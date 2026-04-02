@@ -1,0 +1,31 @@
+from graphs.registry import (
+    bmi,
+    bmi_workflow,
+    chat,
+    chat_workflow,
+    chat_workflow_studio,
+    email,
+    email_workflow,
+    math,
+    math_workflow,
+    weather,
+    web_search,
+    web_search_workflow,
+    weather_workflow,
+)
+
+__all__ = [
+    "chat",
+    "bmi",
+    "email",
+    "math",
+    "weather",
+    "web_search",
+    "chat_workflow",
+    "chat_workflow_studio",
+    "bmi_workflow",
+    "email_workflow",
+    "math_workflow",
+    "weather_workflow",
+    "web_search_workflow",
+]

@@ -8,8 +8,8 @@ export async function middleware(req: NextRequest) {
   const path = req.nextUrl.pathname;
 
   // 1. Define public and protected routes
-  const isProtectedRoute = path.startsWith("/ai") || path.startsWith("/bmi") || path.startsWith("/email") || path.startsWith("/settings");
-  const isProtectedApiRoute = path.startsWith("/api/chat") || path.startsWith("/api/bmi") || path.startsWith("/api/email");
+  const isProtectedRoute = path.startsWith("/ai") || path.startsWith("/email") || path.startsWith("/settings");
+  const isProtectedApiRoute = path.startsWith("/api/chat") || path.startsWith("/api/email");
   const isAuthRoute = path.startsWith("/login") || path.startsWith("/verify");
 
   const token = req.cookies.get(SESSION_COOKIE_NAME)?.value;
@@ -50,6 +50,6 @@ export const config = {
      * - _next/image (image optimization files)
      * - favicon.ico (favicon file)
      */
-    "/((?!_next/static|_next/image|favicon.ico).*)",
+    "/((?!api|_next/static|_next/image|favicon.ico|hero.png).*)",
   ],
 };

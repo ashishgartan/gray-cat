@@ -1,13 +1,41 @@
 "use client"
 
+import { useState } from "react"
+import { useSearchParams } from "next/navigation"
 import { MailOpen, ArrowLeft, RefreshCw } from "lucide-react"
-import { Button } from "@/components/ui/button"
 import Link from "next/link"
 import { toast } from "sonner"
 
 export default function VerifyPage() {
-  const handleResend = () => {
-    toast.info("Magic link re-sent. Check your inbox.")
+  const searchParams = useSearchParams()
+  const email = searchParams.get("email")?.trim() ?? ""
+  const [isResending, setIsResending] = useState(false)
+
+  const handleResend = async () => {
+    if (!email) {
+      toast.error("Return to login and enter your email again.")
+      return
+    }
+
+    setIsResending(true)
+    try {
+      const res = await fetch("/api/auth/request", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email }),
+      })
+      const data = await res.json().catch(() => ({}))
+
+      if (!res.ok) {
+        throw new Error(data.error || "Failed to resend magic link.")
+      }
+
+      toast.success("Magic link re-sent. Check your inbox.")
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : "Failed to resend magic link.")
+    } finally {
+      setIsResending(false)
+    }
   }
 
   return (
@@ -65,10 +93,11 @@ export default function VerifyPage() {
           <div className="space-y-2 pt-1">
             <button
               onClick={handleResend}
+              disabled={isResending}
               className="flex items-center justify-center gap-2 w-full h-10 text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-accent rounded-xl transition-colors"
             >
-              <RefreshCw className="size-4" />
-              Resend the link
+              <RefreshCw className={`size-4 ${isResending ? "animate-spin" : ""}`} />
+              {isResending ? "Resending..." : "Resend the link"}
             </button>
             <Link href="/login" className="block">
               <button className="flex items-center justify-center gap-2 w-full h-10 text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-accent rounded-xl transition-colors">

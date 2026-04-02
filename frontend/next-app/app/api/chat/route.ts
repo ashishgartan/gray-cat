@@ -23,7 +23,7 @@ export async function POST(request: Request) {
     )
   }
   
-  const aiServiceUrl = process.env.AI_SERVICE_URL ?? "http://localhost:8000"
+  const aiServiceUrl = (process.env.AI_SERVICE_URL ?? "http://localhost:8002").replace(/\/$/, "")
 
   try {
     const response = await fetch(`${aiServiceUrl}/chat`, {
@@ -33,6 +33,8 @@ export async function POST(request: Request) {
         content,
         thread_id: thread_id || "session_default" 
       }),
+      // @ts-expect-error - Required for Node.js 18+ streaming duplex support
+      duplex: "half",
     })
 
     if (!response.ok) {

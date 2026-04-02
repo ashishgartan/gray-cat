@@ -20,4 +20,4 @@ dependencies = [
 
 [tool.setuptools]
 package-dir = {"" = "."}
-packages = ["nodes", "state", "config", "graphs", "services", "tools", "utils"]
+packages = ["handlers", "nodes", "state", "config", "graphs", "services", "tools", "utils"]

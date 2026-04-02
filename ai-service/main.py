@@ -12,10 +12,47 @@ from config.settings import PROJECT_NAME, VERSION, DESCRIPTION
 from state.agent_state import ChatState, BmiState, EmailState
 from services.llm_service import generate_from_groq, GROQ_MODEL
 from services.memory_service import sync_memory_service
-from graphs.bmi_graph import bmi_workflow
-from graphs.email_graph import email_workflow
-from graphs.chat_graph import chat_workflow
+from graphs.registry import bmi_workflow, chat_workflow, email_workflow
 from langchain_core.messages import HumanMessage, AIMessage
+
+
+def _is_low_signal_content(content: str) -> bool:
+    stripped = content.strip()
+    if not stripped:
+        return True
+
+    return all(not char.isalnum() for char in stripped)
+
+
+def _tool_result_fallback(final_state: ChatState) -> str | None:
+    math_result = final_state.get("math_result")
+    if math_result:
+        return f"{math_result['expression']} = {math_result['result']}"
+
+    bmi_result = final_state.get("bmi_result")
+    if bmi_result:
+        return (
+            f"BMI: {bmi_result['bmi']} ({bmi_result['category']}). "
+            f"{bmi_result['insight']}"
+        )
+
+    weather_result = final_state.get("weather_result")
+    if weather_result:
+        return (
+            f"{weather_result['location']}: {weather_result['condition']}, "
+            f"{weather_result['temp']} C."
+        )
+
+    web_search_result = final_state.get("web_search_result")
+    if web_search_result and web_search_result.get("results"):
+        top_result = web_search_result["results"][0]
+        return f"{top_result['title']} - {top_result['url']}"
+
+    email_result = final_state.get("email_result")
+    if email_result:
+        return email_result.get("body") or email_result.get("subject")
+
+    return None
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -43,13 +80,14 @@ app.add_middleware(
 class ChatPayload(BaseModel):
     content: str
     thread_id: str = "default_session"
+    model: str = Field(default=GROQ_MODEL)
 
 class BmiPayload(BaseModel):
     weight_kg: float
     height_cm: float
 
 class EmailPayload(BaseModel):
-    prompt: str
+    prompt: str = ""
     recipient: str = "user@example.com"
     subject: str = ""
     body: str = ""
@@ -72,7 +110,16 @@ async def bmi_endpoint(payload: BmiPayload):
     }
     try:
         final_state = await bmi_workflow.ainvoke(inputs)
-        return final_state
+        return {
+            **final_state,
+            "bmi_result": {
+                "bmi": final_state.get("bmi"),
+                "category": final_state.get("category"),
+                "insight": final_state.get("insight"),
+                "weight_kg": final_state.get("weight_kg"),
+                "height_cm": final_state.get("height_cm"),
+            },
+        }
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
@@ -101,8 +148,11 @@ async def chat_endpoint(payload: ChatPayload):
     Returns an event-stream of tokens and final graph state.
     """
     config = {
-        "configurable": {"thread_id": payload.thread_id},
-        "recursion_limit": 50
+        "configurable": {
+            "thread_id": payload.thread_id,
+            "model_name": payload.model or GROQ_MODEL,
+        },
+        "recursion_limit": 5
     }
     initial_input: ChatState = {
         "messages": [HumanMessage(content=payload.content)],
@@ -110,6 +160,7 @@ async def chat_endpoint(payload: ChatPayload):
         "tool_params": None,
         "bmi_result": None,
         "weather_result": None,
+        "web_search_result": None,
         "email_result": None,
         "math_result": None,
         "trace": []
@@ -134,18 +185,24 @@ async def chat_endpoint(payload: ChatPayload):
                     
                     messages = final_state.get("messages", [])
                     
-                    # Get the last assistant message content for tools that don't stream
-                    final_content = ""
+                    # Prefer the final assistant message, but fall back to structured tool output
+                    # if the synthesis step produced empty or low-signal content.
+                    final_content = "I've processed your request."
                     for m in reversed(messages):
-                        if not isinstance(m, HumanMessage):
+                        if not isinstance(m, HumanMessage) and m.content:
                             final_content = m.content
                             break
+
+                    fallback_content = _tool_result_fallback(final_state)
+                    if fallback_content and _is_low_signal_content(final_content):
+                        final_content = fallback_content
 
                     # Flatten for frontend compatibility
                     final_payload = {
                         "done": True,
                         "content": final_content,
                         "weather_result": final_state.get("weather_result"),
+                        "web_search_result": final_state.get("web_search_result"),
                         "bmi_result": final_state.get("bmi_result"),
                         "email_result": final_state.get("email_result"),
                         "math_result": final_state.get("math_result"),

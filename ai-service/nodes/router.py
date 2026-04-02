@@ -13,9 +13,11 @@ def router_node(state: ChatState) -> str:
     mapping = {
         "bmi": "bmi_handler", "bmi_handler": "bmi_handler",
         "weather": "weather_handler", "weather_handler": "weather_handler",
+        "web_search": "web_search_handler", "web_search_handler": "web_search_handler",
         "email": "email_handler", "email_handler": "email_handler",
         "math": "math_handler", "math_handler": "math_handler",
-        "chat": "chat_agent", "chat_agent": "chat_agent"
+        "chat": "chat_agent", "chat_agent": "chat_agent",
+        "clarify": "clarify_handler", "clarify_handler": "clarify_handler"
     }
     
     return mapping.get(next_node, END)

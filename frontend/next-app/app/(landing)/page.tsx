@@ -135,12 +135,12 @@ export default function LandingPage() {
                 cta: "Launch assistant",
               },
               {
-                href: "/bmi",
+                href: "/ai",
                 icon: Activity,
                 label: "Wellness Analytics",
                 tag: "Health",
                 desc: "Track biometrics with precision. Get personalized insights and automated health reports.",
-                cta: "Measure vitals",
+                cta: "Ask in chat",
               },
               {
                 href: "/email",
@@ -152,7 +152,7 @@ export default function LandingPage() {
               },
             ].map((feat) => (
               <Link
-                key={feat.href}
+                key={feat.label}
                 href={feat.href}
                 className="group relative rounded-2xl border border-border/50 dark:border-border/30 bg-card/60 dark:bg-card/40 p-7 backdrop-blur-xl hover:bg-card hover:border-border/80 hover:-translate-y-2 hover:shadow-2xl transition-all duration-300 overflow-hidden"
               >
@@ -251,4 +251,3 @@ export default function LandingPage() {
     </div>
   )
 }
-

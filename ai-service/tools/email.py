@@ -21,7 +21,7 @@ async def draft_email_logic(state: EmailState) -> dict:
         "Ensure the output is valid JSON: {\"subject\": \"string\", \"body\": \"string\"}"
     )
     
-    user_content = f"Initial Prompt: {state['prompt']}\n"
+    user_content = f"Initial Prompt: {state.get('prompt', '')}\n"
     if prev_body:
         user_content += f"Current Subject: {prev_subject}\n"
         user_content += f"Current Body: {prev_body}\n"

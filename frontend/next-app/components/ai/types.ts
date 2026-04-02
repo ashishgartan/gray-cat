@@ -1,3 +1,4 @@
+
 export type Role = "user" | "assistant"
 
 export type BmiResult = {
@@ -30,6 +31,19 @@ export type MathResult = {
   result: number
 }
 
+export type WebSearchResultItem = {
+  title: string
+  url: string
+  snippet?: string
+  source?: string
+  published_at?: string
+}
+
+export type WebSearchResult = {
+  query: string
+  results: WebSearchResultItem[]
+}
+
 export type Message = {
   id: string
   role: Role
@@ -40,5 +54,6 @@ export type Message = {
   weather_result?: WeatherResult
   email_result?: EmailResult
   math_result?: MathResult
+  web_search_result?: WebSearchResult
   trace?: string[]
 }
