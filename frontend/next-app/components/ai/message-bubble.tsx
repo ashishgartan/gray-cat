@@ -1,7 +1,7 @@
 "use client"
 
 import { useMemo, useState } from "react"
-import { Bot, User, Activity, Copy, Check, Cloud, Mail, Hash, Globe, MousePointer2, ExternalLink, type LucideIcon } from "lucide-react"
+import { Bot, User, Activity, Copy, Check, Cloud, Mail, Hash, Globe, MousePointer2, Server, ExternalLink, type LucideIcon } from "lucide-react"
 import { useTheme } from "next-themes"
 import { cn } from "@/lib/utils"
 import { Message } from "./types"
@@ -21,9 +21,10 @@ type ToolChipConfig = {
 
 const TOOL_ICONS: Record<string, ToolChipConfig> = {
   "planner":    { label: "Thinking…", icon: MousePointer2, color: "text-muted-foreground/60", bg: "bg-muted/40 border-border" },
-  "web_search": { label: "Search",     icon: Globe,         color: "text-emerald-500",       bg: "bg-emerald-500/10 border-emerald-500/20", identifiers: ["web_search", "duckduckgo"] },
+  "web_search": { label: "Search",     icon: Globe,         color: "text-primary",           bg: "bg-primary/10 border-primary/20", identifiers: ["web_search", "duckduckgo"] },
+  "mcp":        { label: "Plugin",     icon: Server,        color: "text-violet-500",        bg: "bg-violet-500/10 border-violet-500/20", identifiers: ["mcp_"] },
   "weather":    { label: "Weather",    icon: Cloud,         color: "text-sky-500",           bg: "bg-sky-500/10 border-sky-500/20" },
-  "bmi":        { label: "Health",     icon: Activity,      color: "text-emerald-500",       bg: "bg-emerald-500/10 border-emerald-500/20" },
+  "bmi":        { label: "Health",     icon: Activity,      color: "text-primary",           bg: "bg-primary/10 border-primary/20" },
   "email":      { label: "Email",      icon: Mail,          iconClass: "size-3", color: "text-indigo-500", bg: "bg-indigo-500/10 border-indigo-500/20" },
   "math":       { label: "Math",       icon: Hash,          iconClass: "size-3", color: "text-amber-500", bg: "bg-amber-500/10 border-amber-500/20", identifiers: ["math", "calc", "simple_calc"] },
 }
@@ -68,9 +69,9 @@ function getBmiCategory(bmi: number) {
 }
 
 const lightTheme: MessageContentTheme = {
-  bullet:  "text-slate-500",
-  number:  "text-slate-500",
-  heading: "text-slate-900 font-semibold",
+  bullet:  "text-muted-foreground/80",
+  number:  "text-muted-foreground/80",
+  heading: "text-foreground font-semibold",
   bold:    "text-foreground font-semibold",
   code:    "font-mono text-xs bg-muted px-1.5 py-0.5 rounded text-foreground/80",
   cursor:  "bg-foreground/70",
@@ -118,7 +119,7 @@ export function MessageBubble({ message, isStreaming = false }: { message: Messa
         "flex size-7 shrink-0 items-center justify-center rounded-full mt-0.5",
         isUser
           ? "bg-muted border border-border text-muted-foreground"
-          : "bg-foreground text-background"
+          : "bg-primary/10 border border-primary/30 text-primary shadow-[0_0_8px_rgba(16,185,129,0.15)]"
       )}>
         {isUser ? <User className="size-3.5" /> : <Bot className="size-3.5" />}
       </div>
@@ -139,7 +140,7 @@ export function MessageBubble({ message, isStreaming = false }: { message: Messa
           <div className={cn(
             "relative rounded-2xl text-sm leading-relaxed",
             isUser 
-              ? "rounded-tr-sm bg-foreground text-background px-4 py-2.5" 
+              ? "rounded-tr-sm bg-accent border border-border text-accent-foreground px-4 py-2.5" 
               : "w-full"
           )}>
             {isUser ? (
@@ -172,7 +173,7 @@ export function MessageBubble({ message, isStreaming = false }: { message: Messa
               )}
               title="Copy"
             >
-              {copied ? <Check className="size-3.5 text-emerald-500" /> : <Copy className="size-3.5 text-muted-foreground" />}
+              {copied ? <Check className="size-3.5 text-primary" /> : <Copy className="size-3.5 text-muted-foreground" />}
             </button>
           )}
         </div>
@@ -183,7 +184,7 @@ export function MessageBubble({ message, isStreaming = false }: { message: Messa
             {showNewsCard && message.web_search_result && message.web_search_result.results.length > 0 && (
               <div className="w-full rounded-xl border border-border bg-card p-4 shadow-sm animate-in fade-in duration-300">
                 <div className="flex items-center gap-2 mb-3">
-                  <div className="size-8 rounded-lg bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-500">
+                  <div className="size-8 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center text-primary">
                     <Globe className="size-4" />
                   </div>
                   <div>

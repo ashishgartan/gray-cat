@@ -48,7 +48,7 @@ export default function VerifyPage() {
       <div className="relative z-10 w-full max-w-sm space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-600">
         {/* Icon */}
         <div className="flex flex-col items-center text-center space-y-4">
-          <div className="size-14 flex items-center justify-center rounded-2xl bg-foreground text-background shadow-lg">
+          <div className="size-14 flex items-center justify-center rounded-2xl bg-primary/10 border border-primary/20 text-primary shadow-lg">
             <MailOpen className="size-7" />
           </div>
           <div>
@@ -64,8 +64,8 @@ export default function VerifyPage() {
           {/* Pulse indicator */}
           <div className="flex items-center gap-4 rounded-xl bg-muted/40 px-4 py-4">
             <div className="relative shrink-0">
-              <div className="absolute inset-0 rounded-full bg-emerald-500/20 animate-ping" />
-              <div className="relative size-3 rounded-full bg-emerald-500" />
+              <div className="absolute inset-0 rounded-full bg-primary/20 animate-ping" />
+              <div className="relative size-3 rounded-full bg-primary" />
             </div>
             <div>
               <p className="text-sm font-medium text-foreground">Waiting for confirmation</p>

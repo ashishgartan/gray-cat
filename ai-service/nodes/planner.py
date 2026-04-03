@@ -139,7 +139,8 @@ async def planner_node(state: ChatState) -> dict:
         state.get("web_search_result"),
         state.get("bmi_result"),
         state.get("email_result"),
-        state.get("math_result")
+        state.get("math_result"),
+        state.get("mcp_result")
     ])
 
     system_prompt = """
@@ -149,7 +150,7 @@ async def planner_node(state: ChatState) -> dict:
         
         GOAL: Decide if we need a tool or a chat response.
         
-        AVAILABLE NODES: weather, web_search, bmi, email, math, chat, clarify.
+        AVAILABLE NODES: weather, web_search, bmi, email, math, mcp, chat, clarify.
         
         DATA SCHEMAS:
         - weather: {{"location": "string"}}
@@ -157,15 +158,17 @@ async def planner_node(state: ChatState) -> dict:
         - bmi: {{"weight_kg": float, "height_cm": float}}
         - email: {{"prompt": "string", "recipient": "string", "subject": "string", "body": "string"}}
         - math: {{"expression": "string"}}
+        - mcp: {{"name": "tool_name_here", "args": {{"key": "value"}}}}
         - clarify: {{"message": "string"}}  # Use when required params are missing
         
         RULES:
         1. If user asks for weather but provides NO city/location → use 'clarify' with a message asking for the city.
         2. If user asks to search the web, browse, look something up, or find current information → use 'web_search'.
         3. If user asks for BMI but provides NO weight or height → use 'clarify' with a message asking for both.
-        4. If all required params are present → use the specific tool node.
-        5. If the conversation already contains fresh tool results waiting to be summarized, use 'chat'.
-        6. No Hallucination: Never guess or hallucinate parameters.
+        4. If the user explicitly asks to run an MCP tool (e.g. 'hello tool') → use 'mcp' node with the tool name and args.
+        5. If all required params are present → use the specific tool node.
+        6. If the conversation already contains fresh tool results waiting to be summarized, use 'chat'.
+        7. No Hallucination: Never guess or hallucinate parameters.
         
         Response Format:
         {{"next": "node_name", "params": {{"key": "value"}}}}
@@ -209,6 +212,7 @@ async def planner_node(state: ChatState) -> dict:
             "bmi_result": None,
             "email_result": None,
             "math_result": None,
+            "mcp_result": None,
         }
 
     if is_new_request and _is_fresh_chat_request(latest_content):
@@ -221,6 +225,7 @@ async def planner_node(state: ChatState) -> dict:
             "bmi_result": None,
             "email_result": None,
             "math_result": None,
+            "mcp_result": None,
         }
 
     if is_new_request and _is_web_search_request(latest_content):
@@ -239,6 +244,7 @@ async def planner_node(state: ChatState) -> dict:
             "bmi_result": None,
             "email_result": None,
             "math_result": None,
+            "mcp_result": None,
         }
     
     try:
@@ -259,7 +265,7 @@ async def planner_node(state: ChatState) -> dict:
              next_step = "chat"
              
         # Map simple keys to actual node names
-        node_map = {"chat": "chat_agent", "weather": "weather_handler", "web_search": "web_search_handler", "math": "math_handler", "bmi": "bmi_handler", "email": "email_handler", "clarify": "clarify_handler"}
+        node_map = {"chat": "chat_agent", "weather": "weather_handler", "web_search": "web_search_handler", "math": "math_handler", "bmi": "bmi_handler", "email": "email_handler", "mcp": "mcp_handler", "clarify": "clarify_handler"}
         actual_node = node_map.get(next_step, "chat_agent")
         
         # Prepare updates
@@ -270,7 +276,7 @@ async def planner_node(state: ChatState) -> dict:
                 "tool_params": {next_step: data.get("params", {})},
                 "trace": ["planner_executed"],
                 "weather_result": None, "web_search_result": None, "bmi_result": None,
-                "email_result": None, "math_result": None
+                "email_result": None, "math_result": None, "mcp_result": None
             }
         else:
             # We are in a loop (e.g. after weather, going to math) - we KEEP results
@@ -291,5 +297,6 @@ async def planner_node(state: ChatState) -> dict:
             "web_search_result": None,
             "bmi_result": None,
             "email_result": None,
-            "math_result": None
+            "math_result": None,
+            "mcp_result": None
         }

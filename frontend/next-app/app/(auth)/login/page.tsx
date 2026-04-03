@@ -50,8 +50,8 @@ export default function LoginPage() {
         <div className="flex flex-col items-center text-center space-y-5">
           <Link href="/" className="group relative">
             <div className="absolute inset-0 bg-primary/20 blur-2xl rounded-full scale-150 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-            <div className="relative size-14 flex items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-2xl shadow-primary/20 group-hover:scale-105 group-hover:-rotate-3 transition-all duration-500 floating">
-              <Cat className="size-7" />
+            <div className="relative size-14 flex items-center justify-center rounded-2xl bg-primary/10 border border-primary/20 text-primary shadow-[0_0_30px_rgba(16,185,129,0.2)] group-hover:scale-105 group-hover:-rotate-3 transition-all duration-500 floating">
+              <Cat className="size-7 drop-shadow-sm" />
             </div>
           </Link>
           <div>

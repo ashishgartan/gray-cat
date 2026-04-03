@@ -76,8 +76,8 @@ function EmptyState({ onSelect }: { onSelect: (text: string) => void }) {
       <div className="max-w-sm w-full space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
         {/* Logo mark */}
         <div className="flex flex-col items-center space-y-4">
-          <div className="size-11 flex items-center justify-center rounded-2xl bg-foreground text-background shadow-sm">
-            <Cat className="size-5" />
+          <div className="size-11 flex items-center justify-center rounded-2xl bg-primary/10 text-primary border border-primary/20 shadow-[0_0_15px_rgba(16,185,129,0.15)]">
+            <Cat className="size-5 drop-shadow-sm" />
           </div>
           <div>
             <h1 className="text-lg font-semibold text-foreground tracking-tight">
@@ -123,7 +123,7 @@ function EmptyState({ onSelect }: { onSelect: (text: string) => void }) {
 function TypingIndicator() {
   return (
     <div className="flex items-start gap-3 px-4 py-3 animate-in fade-in duration-300">
-      <div className="flex size-7 shrink-0 items-center justify-center rounded-full bg-foreground text-background mt-0.5">
+      <div className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary/10 border border-primary/30 text-primary mt-0.5 shadow-sm">
         <Bot className="size-3.5" />
       </div>
       <div className="flex items-center gap-1 rounded-2xl rounded-tl-sm bg-muted px-4 py-3">
@@ -308,6 +308,7 @@ export default function AiPage() {
                         email_result:   data.email_result,
                         math_result:    data.math_result,
                         web_search_result: data.web_search_result,
+                        mcp_result:     data.mcp_result,
                       }
                     : m
                 )
@@ -367,7 +368,7 @@ export default function AiPage() {
       {/* ── Header ─────────────────────────────────────────────────────────── */}
       <header className="flex shrink-0 items-center justify-between gap-4 border-b border-border bg-background/95 backdrop-blur-sm pl-14 pr-4 lg:px-4 h-14 sticky top-0 z-20">
         <div className="flex items-center gap-2.5">
-          <div className="size-7 flex items-center justify-center rounded-lg bg-foreground text-background shrink-0">
+          <div className="size-7 flex items-center justify-center rounded-lg bg-primary/10 text-primary border border-primary/30 shrink-0 shadow-sm">
             <Cat className="size-4" />
           </div>
           <div className="flex items-center gap-2">
@@ -407,7 +408,7 @@ export default function AiPage() {
                         >
                           <div className="flex items-center gap-2 w-full">
                             <span className="text-[12px] font-semibold text-foreground">{m.name}</span>
-                            {selectedModel === m.id && <div className="ml-auto size-1.5 rounded-full bg-emerald-500" />}
+                            {selectedModel === m.id && <div className="ml-auto size-1.5 rounded-full bg-primary" />}
                           </div>
                           <span className="text-[10px] text-muted-foreground/60">{m.provider} · {m.specs}</span>
                         </button>

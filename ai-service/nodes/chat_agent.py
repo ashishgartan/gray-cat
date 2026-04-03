@@ -64,6 +64,14 @@ def _build_system_prompt(state: ChatState) -> str:
             "Present this to the user."
         )
 
+    # Inject MCP result context
+    mcp_result = state.get("mcp_result")
+    if mcp_result:
+        prompt += (
+            f"\n\nMCP Tool '{mcp_result.get('tool_name')}' result: {mcp_result.get('result')}. "
+            "Synthesize this tool output for the user professionally."
+        )
+
     return prompt
 
 

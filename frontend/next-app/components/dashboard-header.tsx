@@ -15,7 +15,7 @@ export function DashboardHeader({ title, subtitle }: DashboardHeaderProps) {
   return (
     <header className="sticky top-0 z-20 flex h-14 shrink-0 items-center justify-between gap-4 border-b border-border bg-background/95 backdrop-blur-sm px-6 pl-14 lg:pl-6">
       <div className="flex items-center gap-2.5 min-w-0">
-        <div className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-foreground text-background">
+        <div className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-primary/10 border border-primary/20 text-primary shadow-sm">
           <Cat className="size-4" />
         </div>
         <div className="min-w-0">

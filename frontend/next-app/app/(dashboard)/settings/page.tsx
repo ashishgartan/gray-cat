@@ -79,7 +79,7 @@ export default function SettingsPage() {
                   <Mail className="size-3" />
                   {user ? user.email : "—"}
                 </div>
-                <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/8 border border-emerald-500/20 text-[10px] font-bold text-emerald-600 dark:text-emerald-400">
+                <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-primary/10 border border-primary/20 text-[10px] font-bold text-primary">
                   <ShieldCheck className="size-3" />
                   Authenticated
                 </div>

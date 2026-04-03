@@ -5,6 +5,7 @@ from handlers.email_handler import email_handler
 from handlers.math_handler import math_handler
 from handlers.weather_handler import weather_handler
 from handlers.web_search_handler import web_search_handler
+from handlers.mcp_handler import mcp_handler
 from nodes.chat_agent import chat_agent
 from nodes.clarify import clarify_handler
 from state.agent_state import ChatState
@@ -21,6 +22,7 @@ def _build_chat_graph() -> StateGraph:
     graph.add_node("web_search_handler", web_search_handler)
     graph.add_node("email_handler", email_handler)
     graph.add_node("math_handler", math_handler)
+    graph.add_node("mcp_handler", mcp_handler)
     graph.add_node("clarify_handler", clarify_handler)
     graph.add_edge(START, "planner")
     graph.add_conditional_edges(
@@ -33,6 +35,7 @@ def _build_chat_graph() -> StateGraph:
             "web_search_handler": "web_search_handler",
             "email_handler": "email_handler",
             "math_handler": "math_handler",
+            "mcp_handler": "mcp_handler",
             "clarify_handler": "clarify_handler",
             END: END
         }
@@ -42,6 +45,7 @@ def _build_chat_graph() -> StateGraph:
     graph.add_edge("web_search_handler", "planner")
     graph.add_edge("email_handler", "planner")
     graph.add_edge("math_handler", "planner")
+    graph.add_edge("mcp_handler", "planner")
     graph.add_edge("chat_agent", END)
     graph.add_edge("clarify_handler", END)
     return graph

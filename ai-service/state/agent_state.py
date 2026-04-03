@@ -13,6 +13,7 @@ class ChatState(TypedDict):
     web_search_result: Optional[dict]
     email_result: Optional[dict]
     math_result: Optional[dict]
+    mcp_result: Optional[dict]
     trace: list  # Manual management to allow per-turn reset
 
 # --- Wellness / BMI State ---

@@ -12,14 +12,17 @@ import {
   Star,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { ScrollTerminal, FloatingShapes, AnimatedLine } from "@/components/landing/scene-animations"
+import { ScrollTerminal, FloatingShapes, AnimatedLine, GridBackground, FlowingDots, FlowingLines } from "@/components/landing/scene-animations"
 
 export default function LandingPage() {
   return (
     <div className="min-h-screen flex flex-col bg-background tracking-tight overflow-x-hidden relative">
       
       {/* ── Scroll-Driven Background Layer ── */}
+      <GridBackground />
       <ScrollTerminal />
+      <FlowingDots />
+      <FlowingLines />
       <FloatingShapes />
 
 
@@ -31,8 +34,8 @@ export default function LandingPage() {
           <Link href="/" className="flex items-center gap-2.5 group shrink-0">
             <div className="relative">
               <div className="absolute inset-0 bg-primary/25 blur-lg rounded-xl scale-150 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-              <div className="relative size-8 bg-primary flex items-center justify-center rounded-lg shadow-md group-hover:scale-110 transition-transform duration-300">
-                <Cat className="size-4.5 text-primary-foreground" />
+              <div className="relative size-8 bg-primary/10 border border-primary/20 flex items-center justify-center rounded-lg shadow-[0_0_15px_rgba(16,185,129,0.15)] group-hover:scale-110 transition-transform duration-300">
+                <Cat className="size-4.5 text-primary drop-shadow-[0_0_2px_rgba(16,185,129,0.8)]" />
               </div>
             </div>
             <span className="text-sm font-bold tracking-tight text-foreground">Blue Gray Cat</span>
@@ -65,7 +68,7 @@ export default function LandingPage() {
           {/* Badge */}
           <div className="flex justify-center mb-10 animate-in fade-in slide-in-from-top-4 duration-700">
             <div className="inline-flex items-center gap-2 rounded-full border border-border/60 bg-card/80 backdrop-blur-md px-4 py-2 text-[11px] font-semibold text-muted-foreground shadow-sm">
-              <span className="size-1.5 rounded-full bg-emerald-500 animate-pulse" />
+              <span className="size-1.5 rounded-full bg-primary animate-pulse" />
               AI-powered wellness & communication platform
               <Sparkles className="size-3 text-primary/60 ml-1" />
             </div>
@@ -73,7 +76,7 @@ export default function LandingPage() {
 
           <div className="text-center space-y-8 animate-in fade-in slide-in-from-bottom-6 duration-700 delay-150">
             <div className="relative inline-block">
-               <h1 className="text-5xl md:text-7xl lg:text-8xl font-bold tracking-tight text-foreground leading-[0.92] relative z-10">
+               <h1 className="text-5xl md:text-7xl lg:text-8xl font-bold tracking-tight text-foreground leading-[0.92] relative z-10 hover:scale-[1.01] transition-transform duration-500 cursor-default">
                 Smarter than your<br />
                 <span className="text-muted-foreground/30">average assistant</span>
               </h1>
@@ -88,9 +91,9 @@ export default function LandingPage() {
 
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-2">
               <Link href="/ai">
-                <Button size="lg" className="h-12 px-8 rounded-xl text-sm font-bold shadow-xl hover:shadow-primary/30 hover:-translate-y-1 transition-all duration-300">
+                <Button size="lg" className="h-12 px-8 rounded-xl text-sm font-bold shadow-xl hover:shadow-primary/30 hover:-translate-y-1 group transition-all duration-300">
                   Start for free
-                  <ArrowRight className="size-4 ml-2" />
+                  <ArrowRight className="size-4 ml-2 group-hover:translate-x-1 transition-transform duration-300" />
                 </Button>
               </Link>
               <Link href="#features">
@@ -213,13 +216,13 @@ export default function LandingPage() {
             <div className="absolute inset-0 bg-primary/[0.02] dark:bg-primary/[0.04]" />
             <div className="absolute top-0 left-1/2 -translate-x-1/2 size-64 bg-primary/10 blur-[90px] rounded-full" />
             <div className="relative z-10 space-y-6">
-              <div className="size-14 rounded-2xl bg-primary text-primary-foreground flex items-center justify-center mx-auto shadow-xl floating">
-                <Cat className="size-7" />
+              <div className="size-14 rounded-2xl bg-primary/10 border border-primary/20 text-primary flex items-center justify-center mx-auto shadow-[0_0_30px_rgba(16,185,129,0.2)] floating">
+                <Cat className="size-7 drop-shadow-sm" />
               </div>
               <h2 className="text-3xl font-bold tracking-tight">Ready to begin?</h2>
               <p className="text-sm text-muted-foreground max-w-sm mx-auto leading-relaxed">Join and unlock the full suite of AI-powered tools — free, instant, private.</p>
               <Link href="/login">
-                <Button size="lg" className="h-12 px-10 rounded-xl text-sm font-bold hover:-translate-y-1 transition-all duration-300 shadow-xl mt-2 bg-foreground text-background hover:bg-foreground/90">
+                <Button size="lg" className="h-12 px-10 rounded-xl text-sm font-bold hover:-translate-y-1 transition-all duration-300 shadow-[0_0_20px_rgba(16,185,129,0.3)] mt-2 bg-primary text-primary-foreground hover:bg-primary/90">
                   Initialize system
                   <ArrowRight className="size-4 ml-2" />
                 </Button>
@@ -233,8 +236,8 @@ export default function LandingPage() {
       <footer className="mt-auto border-t border-border/40 dark:border-border/20 px-6 py-10 bg-background/50 backdrop-blur-md relative z-10">
         <div className="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
           <Link href="/" className="flex items-center gap-2.5 group">
-            <div className="size-7 bg-primary flex items-center justify-center rounded-lg group-hover:scale-110 transition-transform">
-              <Cat className="size-4 text-primary-foreground" />
+            <div className="size-7 bg-primary/10 border border-primary/20 flex items-center justify-center rounded-lg shadow-sm group-hover:scale-110 transition-transform">
+              <Cat className="size-4 text-primary" />
             </div>
             <span className="text-sm font-bold tracking-tight">Blue Gray Cat</span>
           </Link>

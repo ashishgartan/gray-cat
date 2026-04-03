@@ -41,65 +41,65 @@
 }
 
 :root {
-    /* Pure Light Mode (Gray/White/Black) */
-    --background: oklch(0.99 0 0);
-    --foreground: oklch(0.15 0 0);
-    --card: oklch(1 0 0);
-    --card-foreground: oklch(0.15 0 0);
-    --popover: oklch(1 0 0);
-    --popover-foreground: oklch(0.15 0 0);
-    --primary: oklch(0.15 0 0);
-    --primary-foreground: oklch(0.98 0 0);
-    --secondary: oklch(0.96 0 0);
-    --secondary-foreground: oklch(0.15 0 0);
-    --muted: oklch(0.96 0 0);
-    --muted-foreground: oklch(0.5 0 0);
-    --accent: oklch(0.96 0 0);
-    --accent-foreground: oklch(0.15 0 0);
-    --destructive: oklch(0.6 0.15 25);
-    --destructive-foreground: oklch(0.98 0 0);
-    --border: oklch(0.9 0 0);
-    --input: oklch(0.9 0 0);
-    --ring: oklch(0.15 0 0 / 40%);
+    /* Blue Gray Cat Light Mode (Neon Blue) */
+    --background: #F4F7FB;
+    --foreground: #0A111A;
+    --card: #FFFFFF;
+    --card-foreground: #0A111A;
+    --popover: #FFFFFF;
+    --popover-foreground: #0A111A;
+    --primary: #00d8ff;
+    --primary-foreground: #000000;
+    --secondary: #E2EDFB;
+    --secondary-foreground: #0A111A;
+    --muted: #E2EDFB;
+    --muted-foreground: #556885;
+    --accent: #D4E5FA;
+    --accent-foreground: #00d8ff;
+    --destructive: #ef4444;
+    --destructive-foreground: #FFFFFF;
+    --border: #D0DFEE;
+    --input: #D0DFEE;
+    --ring: rgba(0, 216, 255, 0.4);
     
-    --radius: 0.5rem;
+    --radius: 0.75rem;
     --radius-sm: calc(var(--radius) * 0.75);
     --radius-md: calc(var(--radius) * 1);
     --radius-lg: calc(var(--radius) * 1.5);
     --radius-xl: calc(var(--radius) * 2);
     --radius-2xl: calc(var(--radius) * 2.5);
 
-    /* Pure Monochrome Mesh Gradients */
-    --aura-c1: oklch(0.4 0 0 / 12%);
-    --aura-c2: oklch(0.2 0 0 / 8%);
-    --aura-c3: oklch(0.6 0 0 / 5%);
+    /* Neon Blue Mesh Gradients */
+    --aura-c1: rgba(0, 216, 255, 0.08);
+    --aura-c2: rgba(0, 216, 255, 0.05);
+    --aura-c3: rgba(0, 216, 255, 0.03);
 }
 
 .dark {
-    /* Pure Dark Mode (Charcoal/Black/White) */
-    --background: oklch(0.1 0 0);
-    --foreground: oklch(0.98 0 0);
-    --card: oklch(0.12 0 0);
-    --card-foreground: oklch(0.98 0 0);
-    --popover: oklch(0.12 0 0);
-    --popover-foreground: oklch(0.98 0 0);
-    --primary: oklch(0.9 0 0);
-    --primary-foreground: oklch(0.1 0 0);
-    --secondary: oklch(0.2 0 0);
-    --secondary-foreground: oklch(0.98 0 0);
-    --muted: oklch(0.2 0 0);
-    --muted-foreground: oklch(0.6 0 0);
-    --accent: oklch(0.2 0 0);
-    --accent-foreground: oklch(0.98 0 0);
-    --destructive: oklch(0.6 0.15 25);
-    --destructive-foreground: oklch(0.98 0 0);
-    --border: oklch(0.38 0 0);
-    --input: oklch(0.4 0 0);
-    --ring: oklch(0.9 0 0 / 40%);
+    /* Blue Gray Cat Dark Mode (Neon Space/Blue) */
+    --background: #05070A;
+    --foreground: #F0F4F8;
+    --card: #0A0F16;
+    --card-foreground: #DFEAF4;
+    --popover: #0A0F16;
+    --popover-foreground: #DFEAF4;
+    --primary: #00f0ff;
+    --primary-foreground: #000000;
+    --secondary: #0F1622;
+    --secondary-foreground: #00f0ff;
+    --muted: #0F1622;
+    --muted-foreground: #667A99;
+    --accent: #121C2B;
+    --accent-foreground: #00f0ff;
+    --destructive: #ef4444;
+    --destructive-foreground: #FFFFFF;
+    --border: #1A2536;
+    --input: #1A2536;
+    --ring: rgba(0, 240, 255, 0.4);
 
-    --aura-c1: oklch(0.4 0 0 / 15%);
-    --aura-c2: oklch(0.2 0 0 / 10%);
-    --aura-c3: oklch(0.15 0 0 / 8%);
+    --aura-c1: rgba(0, 240, 255, 0.08);
+    --aura-c2: rgba(0, 240, 255, 0.05);
+    --aura-c3: rgba(0, 240, 255, 0.03);
 }
 
 @layer base {

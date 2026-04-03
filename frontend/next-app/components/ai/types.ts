@@ -55,5 +55,6 @@ export type Message = {
   email_result?: EmailResult
   math_result?: MathResult
   web_search_result?: WebSearchResult
+  mcp_result?: { tool_name: string; args: any; result: string }
   trace?: string[]
 }

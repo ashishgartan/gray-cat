@@ -51,7 +51,7 @@ export function WeatherCard({ weather }: { weather: WeatherResult }) {
 
       {/* Live indicator */}
       <div className="flex items-center gap-1 shrink-0">
-        <span className="size-1.5 rounded-full bg-emerald-500 animate-pulse" />
+        <span className="size-1.5 rounded-full bg-primary animate-pulse" />
         <span className="text-[10px] text-muted-foreground">Live</span>
       </div>
 

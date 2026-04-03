@@ -63,7 +63,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
 
         {/* Brand */}
         <div className="flex items-center gap-2.5 px-4 h-14 border-b border-border shrink-0">
-          <div className="size-7 flex items-center justify-center rounded-lg bg-foreground text-background">
+          <div className="size-7 flex items-center justify-center rounded-lg bg-primary/10 text-primary border border-primary/20 shadow-sm">
             <Cat className="size-4" />
           </div>
           <div>
@@ -92,7 +92,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
                 <div className={cn(
                   "flex size-7 shrink-0 items-center justify-center rounded-md transition-colors",
                   isActive
-                    ? "bg-foreground text-background"
+                    ? "bg-primary/20 text-primary shadow-sm"
                     : "bg-muted text-muted-foreground"
                 )}>
                   <item.icon className="size-3.5" />

@@ -106,8 +106,8 @@ export default function EmailPage() {
         <DashboardHeader title="Email Studio" subtitle="Communication assistant" />
         <div className="flex items-center justify-center min-h-[calc(100vh-57px)] p-6">
           <div className="max-w-sm w-full text-center space-y-6 animate-in zoom-in-95 duration-500">
-            <div className="size-16 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center mx-auto">
-              <CheckCircle2 className="size-8 text-emerald-600 dark:text-emerald-400" />
+            <div className="size-16 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center mx-auto">
+              <CheckCircle2 className="size-8 text-primary" />
             </div>
             <div>
               <h2 className="text-xl font-semibold text-foreground">Email sent!</h2>

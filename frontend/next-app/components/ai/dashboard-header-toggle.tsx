@@ -45,7 +45,7 @@ export function DashboardHeader({ title, subtitle }: DashboardHeaderProps) {
 
         {/* Brand */}
         <div className="flex items-center gap-2.5">
-          <div className="flex size-7 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+          <div className="flex size-7 items-center justify-center rounded-lg bg-primary/10 border border-primary/20 text-primary shadow-sm">
             <Cat className="size-3.5" />
           </div>
           <div>

@@ -1,0 +1,8 @@
+[project]
+name = "mcp-server"
+version = "0.1.0"
+description = "A basic MCP server for Blue Gray Cat"
+requires-python = ">=3.10"
+dependencies = [
+    "mcp[cli]"
+]
